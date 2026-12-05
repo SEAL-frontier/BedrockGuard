@@ -1,0 +1,64 @@
+# BedrockGuard - anti-cheat for Bedrock players joining through Geyser.
+#
+# Java anti-cheats (GuardAC) false-flag Bedrock players because Geyser translates
+# their movement in batches. BedrockGuard:
+#   1. gives every Bedrock player GuardAC's "guardac.bypass" permission, and
+#   2. runs its own checks with limits tuned for Bedrock.
+# Java players are not touched at all.
+
+# Permissions given to Bedrock players while they are online (removed when they leave).
+exempt-permissions:
+  - guardac.bypass
+
+# How to recognise Bedrock players. The Geyser/Floodgate API is used when present;
+# a name prefix is a fallback (Floodgate's default prefix is "."). "" = no prefix check.
+bedrock-name-prefix: ""
+
+# Ignore a player for this many seconds after join / teleport / being knocked back.
+grace:
+  join: 4
+  teleport: 2
+  velocity: 2
+
+checks:
+  speed:
+    enabled: true
+    # Max horizontal blocks per second (sprint-jumping is ~7.1). Measured over 1 second
+    # so Bedrock's batched movement packets don't cause false flags.
+    max-bps: 9.5
+    ice-multiplier: 2.2          # allowance after touching ice in the last 2 seconds
+    speed-effect-bonus: 0.2      # +20% per Speed level
+    windows-before-flag: 2       # must be too fast for this many seconds in a row
+    vl: 2
+    setback: true
+  fly:
+    enabled: true
+    # Moves in a row the player stays in the air without falling, far from any block.
+    max-hover-moves: 30
+    vl: 3
+    setback: true
+  reach:
+    enabled: true
+    # Bedrock touch controls reach a bit further than Java (3.0); keep this generous.
+    max-reach: 5.2
+    vl: 2
+    cancel-hit: true
+  autoclicker:
+    enabled: true
+    max-cps: 16
+    vl: 1
+    cancel-hit: true
+
+# Violation level drops by this much every 10 seconds.
+vl-decay: 1.0
+
+alerts:
+  # Shown to players with bedrockguard.alerts and in the console.
+  format: "<dark_gray>[<aqua>BedrockGuard</aqua>]</dark_gray> <white>{player}</white> <gray>failed</gray> <red>{check}</red> <gray>({info})</gray> <dark_gray>[VL {vl}]</dark_gray>"
+
+# Run a command when a player's total VL reaches the threshold. Off by default:
+# turn it on once you've watched the alerts for a while and trust them.
+punish:
+  enabled: false
+  threshold: 60
+  command: "kick {player} [BedrockGuard] Unfair advantage detected"
