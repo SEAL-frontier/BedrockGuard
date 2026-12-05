@@ -1,0 +1,27 @@
+name: BedrockGuard
+version: '${project.version}'
+main: dev.khangplaymusic.bedrockguard.BedrockGuard
+api-version: '1.21'
+author: KhangPlayMusic
+description: Anti-cheat for Bedrock (Geyser) players. Exempts them from GuardAC and runs Bedrock-tolerant checks instead.
+folia-supported: true
+softdepend: [Geyser-Spigot, floodgate, GuardAC]
+
+commands:
+  bedrockguard:
+    description: BedrockGuard admin
+    usage: /bedrockguard <reload|list|check <player>>
+    aliases: [bguard]
+    permission: bedrockguard.admin
+
+permissions:
+  bedrockguard.admin:
+    default: op
+    children:
+      bedrockguard.alerts: true
+  bedrockguard.alerts:
+    description: See BedrockGuard alerts
+    default: op
+  bedrockguard.bypass:
+    description: Skip BedrockGuard checks
+    default: false
